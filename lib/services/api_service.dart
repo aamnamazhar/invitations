@@ -33,14 +33,20 @@ class ApiService {
   }
 
   static Future<TemplateDetail> fetchTemplateDetail(String jsonLink) async {
-    final response =
-        await http.get(Uri.parse(jsonLink)).timeout(const Duration(seconds: 10));
+  final response =
+      await http.get(Uri.parse(jsonLink)).timeout(const Duration(seconds: 10));
 
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> data = json.decode(response.body);
-      return TemplateDetail.fromJson(data);
-    } else {
-      throw Exception("Server error: ${response.statusCode}");
+  if (response.statusCode == 200) {
+    try {
+      final decoded = json.decode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        return TemplateDetail.fromJson(decoded);
+      }
+    } catch (_) {
+      return TemplateDetail(bkgBase64: '', textviews: []);
     }
   }
+  throw Exception("Server error: ${response.statusCode}");
+}
+
 }
